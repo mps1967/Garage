@@ -1,0 +1,15 @@
+{
+  "BrandModel": "BOAT",
+  "Color": "Grey",
+  "DeclaredType": "BOAT",
+  "DepthMeters": "2.0",
+  "HeightMeters": "3.5",
+  "IsSmall": "false",
+  "LengthMeters": "5.0",
+  "OfficialId": "",
+  "OurId": "",
+  "RequiredSpaces": "1",
+  "WeightKg": "800.0",
+  "WheelCount": "0",
+  "WidthMeters": "3.0"
+}

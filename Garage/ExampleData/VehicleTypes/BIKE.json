@@ -1,0 +1,15 @@
+{
+  "BrandModel": "BIKE",
+  "Color": "Grey",
+  "DeclaredType": "BIKE",
+  "DepthMeters": "0.0",
+  "HeightMeters": "1.5",
+  "IsSmall": "true",
+  "LengthMeters": "2.0",
+  "OfficialId": "",
+  "OurId": "",
+  "RequiredSpaces": "1",
+  "WeightKg": "10.0",
+  "WheelCount": "2",
+  "WidthMeters": "0.5"
+}

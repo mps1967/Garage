@@ -1,0 +1,15 @@
+{
+  "BrandModel": "CAR",
+  "Color": "Grey",
+  "DeclaredType": "CAR",
+  "DepthMeters": "0.0",
+  "HeightMeters": "1.5",
+  "IsSmall": "false",
+  "LengthMeters": "5.1",
+  "OfficialId": "",
+  "OurId": "",
+  "RequiredSpaces": "1",
+  "WeightKg": "800.0",
+  "WheelCount": "4",
+  "WidthMeters": "1.9"
+}

@@ -1,0 +1,15 @@
+{
+  "BrandModel": "TRUCK",
+  "Color": "Grey",
+  "DeclaredType": "TRUCK",
+  "DepthMeters": "0",
+  "HeightMeters": "3.5",
+  "IsSmall": "false",
+  "LengthMeters": "15.0",
+  "OfficialId": "",
+  "OurId": "",
+  "RequiredSpaces": "6",
+  "WeightKg": "15000.0",
+  "WheelCount": "4",
+  "WidthMeters": "2.5"
+}

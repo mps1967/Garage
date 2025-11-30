@@ -1,0 +1,15 @@
+{
+  "BrandModel": "@@BrandModel",
+  "Color": "@ConsoleColor",
+  "DeclaredType": "@@VehicleTypes",
+  "DepthMeters": "@float",
+  "HeightMeters": "@float",
+  "IsSmall": "@bool",
+  "LengthMeters": "@float",
+  "OfficialId": "",
+  "OurId": "@int",
+  "RequiredSpaces": "@int",
+  "WeightKg": "@float",
+  "WheelCount": "@int",
+  "WidthMeters": "@float"
+}

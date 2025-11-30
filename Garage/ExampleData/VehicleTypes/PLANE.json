@@ -1,0 +1,15 @@
+{
+  "BrandModel": "PLANE",
+  "Color": "Grey",
+  "DeclaredType": "PLANE",
+  "DepthMeters": "0",
+  "HeightMeters": "3",
+  "IsSmall": "false",
+  "LengthMeters": "15.0",
+  "OfficialId": "",
+  "OurId": "",
+  "RequiredSpaces": "12",
+  "WeightKg": "500.0",
+  "WheelCount": "3",
+  "WidthMeters": "15"
+}

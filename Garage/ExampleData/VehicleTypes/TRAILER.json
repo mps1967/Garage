@@ -1,0 +1,15 @@
+{
+  "BrandModel": "TRAILER",
+  "Color": "Grey",
+  "DeclaredType": "TRAILER",
+  "DepthMeters": "0",
+  "HeightMeters": "3.5",
+  "IsSmall": "false",
+  "LengthMeters": "15.0",
+  "OfficialId": "",
+  "OurId": "",
+  "RequiredSpaces": "6",
+  "WeightKg": "1500.0",
+  "WheelCount": "4",
+  "WidthMeters": "2.5"
+}

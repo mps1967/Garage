@@ -1,0 +1,15 @@
+{
+  "BrandModel": "MOTO",
+  "Color": "Grey",
+  "DeclaredType": "MOTO",
+  "DepthMeters": "0",
+  "HeightMeters": "1.5",
+  "IsSmall": "true",
+  "LengthMeters": "2.0",
+  "OfficialId": "",
+  "OurId": "",
+  "RequiredSpaces": "1",
+  "WeightKg": "300.0",
+  "WheelCount": "2",
+  "WidthMeters": "1"
+}
