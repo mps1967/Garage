@@ -7,15 +7,12 @@ using System.Formats.Tar;
 using System.IO.Enumeration;
 using System.Numerics;
 using System.Reflection.Metadata.Ecma335;
+using System.Security.Cryptography;
 using System.Text;
 namespace Garage
 {
     internal class VehicleBuilder(IRegistry ir)
     {
-        static readonly char[] WHITESPACE = [' ', '\t', '\n', '\r'];
-        static readonly StringSplitOptions SPLITOPT =
-        StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries;
-
         public IRegistry IR { get; set; } = ir;
 
         public Catalog? Vehicle { get; set; } = null;
@@ -36,7 +33,7 @@ namespace Garage
                     Build_();
                 }
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 Vehicle = null;
             }
@@ -49,8 +46,12 @@ namespace Garage
             PrintVehicle();
             while (!HasVehicle())
             {
-                int sel = Menu(templates, "Select Template or search:", out string text);
-                if (sel < 0) return;
+                int sel = Menu.Run(templates, "Select Template or search:", out string text);
+                if (sel < 0)
+                {
+                    ready_ = true;
+                    return;
+                }
                 if (sel < generic_types) { LoadVehType(templates[sel]); }
                 else if (sel < templates.Count) { LoadBrandModel(templates[sel]); }
                 else { LoadSearchedVehicle(text); }
@@ -62,7 +63,7 @@ namespace Garage
             save_choices.Add("Save as Brand/Model");  // 2
             save_choices.Add("Register/Update");  // 3
             string prompt = "Select or write ABANDON to abandon :";
-            int sel2 = Menu(save_choices, prompt, out string text2);
+            int sel2 = Menu.Run(save_choices, prompt, out string text2);
             switch (sel2)
             {
                 case 0:
@@ -78,31 +79,16 @@ namespace Garage
                     if (Register()) ready_ = true;
                     break;
                 default:
-                    if (text2 != "ABANDON") break;
-                    Vehicle = null;
-                    return;
+                    if (!HasVehicle()) return;
+                    if (text2 == "ABANDON") 
+                    {
+                        Vehicle = null;
+                        return;
+                    }
+                    if (sel2 < 0 && ready_) return;
+                    break;
             }
         }
-        private static int Menu(List<string> num_menu, string prompt, out string text)
-        {
-            text = "";
-            for (int i = 0; i < num_menu.Count; ++i)
-            {
-                Console.WriteLine($"{i}. {num_menu[i]}");
-            }
-            Console.WriteLine();
-            Console.Write(prompt);
-            string sel = Console.ReadLine() ?? "";
-            text = sel;
-            sel = sel.Trim();
-            if (sel.Length == 0) return -1;
-            if (int.TryParse(sel, out int num))
-            {
-                if (num >= 0 && num < num_menu.Count) return num;
-            }
-            return num_menu.Count;
-        }
-
         public bool HasVehicle()
         {
             if (Vehicle == null) return false;
@@ -125,34 +111,42 @@ namespace Garage
         {
             string catfile = vehtypes_.GetFileNameUnder(vehType);
             if (Vehicle == null) Vehicle = new(catfile);
-            Vehicle!.Load();
+            Vehicle!.LoadIfPossible();
             Vehicle.Dict["DeclaredType"] = vehType;
         }
         private void LoadBrandModel(string bm)
         {
-            string[] parts = bm.Split(WHITESPACE, SPLITOPT);
+            string[] parts = bm.Split(Menu.WHITESPACE, Menu.    SPLITOPT);
             string fn = string.Join("@", parts);
             string catfile = brands_.GetFileNameUnder(fn);
             if (catfile == null) return;
             if (Vehicle == null) Vehicle = new(catfile);
-            Vehicle!.Load();
+            Vehicle!.LoadIfPossible();
             Vehicle.Dict["BrandModel"] = bm;
         }
         private void LoadSearchedVehicle(string sstr)
         {
-            Console.WriteLine("Not yet implemented LoadSearchedVehicle");
+            if (!Menu.SplitSelector(sstr, out string k, out string v)) return;
+            if (k != "OurId") return;
+            if (!int.TryParse(v, out int num)) return;
+            Vehicle = new(RegisteredVehicleCatFile(v));
+            Vehicle.Load();
         }
         private bool SaveType()
         {
-            if (Vehicle != null) return false;
+            if (Vehicle == null) return false;
             string vehtype = Vehicle!.Dict["DeclaredType"];
             if (vehtype == null) return false;
             if (vehtype.Length == 0) return false;
             string? catfile = vehtypes_.GetFileNameUnder(vehtype);
             if (catfile == null) return false;
             if (catfile.Length == 0) return false;
+            Vehicle.Dict.Remove("OurId");
+            Vehicle.Dict.Remove("OfficialId");
+            Vehicle.Dict.Remove("BrandModel");
             Vehicle.CatFile = catfile;
             Vehicle.Save();
+            vehtypes_.Set(vehtype, ".");
             return true;
         }
         private bool SaveBrand()
@@ -161,12 +155,13 @@ namespace Garage
             string? bm = Vehicle.Dict["BrandModel"];
             if (bm == null) return false;
             if (bm!.Length == 0) return false;
-            string[] parts = bm.Split(WHITESPACE, SPLITOPT);
+            string[] parts = bm.Split(Menu.WHITESPACE, Menu.SPLITOPT);
             string fn = string.Join("@", parts);
             string catfile = brands_.GetFileNameUnder(fn);
             if (catfile == null) return false;
             Vehicle.CatFile = catfile;
             Vehicle.Save();
+            brands_.Set(bm, ".");
             return true;
         }
 
@@ -186,19 +181,35 @@ namespace Garage
                     menu.Add(kk);
                 }
                 string prompt = "Select or Write property to add: ";
-                int sel = Menu(menu, prompt, out string text);
+                int sel = Menu.Run(menu, prompt, out string text);
                 if (sel < 0) return;
                 if (sel < menu.Count) text = menu[sel];
-                string[] parts = text.Split(WHITESPACE, SPLITOPT);
-                if (parts.Length == 0) return;
-                string k = parts[0];
-                string v = string.Join(" ", parts[1..^0]);  // screetching syntax!!!
+                if (!Menu.SplitSelector(text, out string k, out string v)) return;
+                if (k == "OurId") return;  // not allowed to manually set.
                 List<string> empty = new();
-                sel = Menu(empty, $"Value for {k} [{v}]:", out string text2);
+                sel = Menu.Run(empty, $"Value for {k} [{v}]:", out string text2);
                 if (sel < 0) return;
                 Vehicle.Dict[k] = text2;
             }
         }
-        bool Register() { return false; }
+
+        string RegisteredVehicleCatFile(string ourid)
+        {
+            return Path.Join([IR.GetDataRoot(), "Vehicles", ourid + ".json"]);
+        }
+        bool Register() 
+        { 
+            if (!HasVehicle()) return false;
+            string ourid = Vehicle!.Get("OurId");
+            if (string.IsNullOrEmpty(ourid))
+            {
+                ourid = vehprops_.NextId().ToString();
+                Vehicle!.Dict["OurId"] = ourid;
+            }
+            Vehicle.CatFile = RegisteredVehicleCatFile(ourid);
+            Vehicle.Save();
+            Console.WriteLine($"OurId: {ourid}");
+            return true;
+        }
     }
 }

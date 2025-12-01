@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="CatalogManager/CatalogManager.csproj" />
   <Project Path="Garage/Garage.csproj" />
+  <Project Path="GarageBuilder/GarageBuilder.csproj" />
   <Project Path="Registry/Registry.csproj" />
   <Project Path="VehicleRegistry/VehicleRegistry.csproj" />
 </Solution>

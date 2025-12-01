@@ -25,7 +25,7 @@ else
 var cat = new Catalog(catfile);
 try 
 {
-    cat.Load();
+    cat.LoadIfPossible();
 }
 catch(Exception e)
 {

@@ -21,7 +21,7 @@ namespace Registry
             catfile_ = Path.Join([ir.GetDataRoot(), "Application", name + ".json"]);
             id_file_ = Path.Join([ir.GetDataRoot(), "Application", name + ".txt"]);
             cat_ = new(catfile_);
-            cat_.Load();
+            cat_.LoadIfPossible();
             id_ = NextId();
         }
         public string Get(string k)
@@ -56,9 +56,11 @@ namespace Registry
             {
                 System.IO.File.WriteAllText(id_file_, s);
             }
-            catch (Exception e){}
+            catch (Exception){}
         }
         public int NextId() 
+            // We need to not reissue an already issued Id even if we lose the
+            // id file.
         {
             DateTime Y2025 = new DateTime(2025, 1, 1);
             DateTime now = DateTime.Now;
@@ -74,7 +76,7 @@ namespace Registry
                 id = l.Max();
                 return ++id;
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 return ++id;
             }

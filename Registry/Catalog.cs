@@ -19,19 +19,25 @@ namespace Registry
             if (v == null) return "";
             return v!;
         }
-        public void Load()
+
+        public void LoadIfPossible()
+        {
+            var dict = Dict;
+            try { Dict = MustLoad(); }
+            catch{ Dict = dict; }
+        }
+        public SortedDictionary<string, string> MustLoad()
         {
             string text = System.IO.File.ReadAllText(CatFile);
-            if (text == null) throw new FileLoadException(CatFile);
-            SortedDictionary<string, string> dict =
+            if (text == null) return new();
+            var dict = 
                 System
                 .Text
                 .Json
                 .JsonSerializer
                 .Deserialize<SortedDictionary<string, string>>(text!);
-            if (dict == null) throw new FileLoadException(CatFile);
-            if (dict.Count == 0) throw new FileLoadException(CatFile);
-            Dict = dict;
+            if (dict == null) return new();
+            return dict!;
         }
         public void Save() { System.IO.File.WriteAllText(CatFile, Json()); }
         
